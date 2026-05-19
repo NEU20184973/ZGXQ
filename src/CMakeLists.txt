@@ -70,6 +70,12 @@ set(RESOURCES
     resources/resources.qrc
 )
 
+# 静态打包时内嵌引擎文件（日常开发跳过，避免 RCC 耗时）
+option(STATIC_BUILD "Embed engine in qrc" OFF)
+if(STATIC_BUILD)
+    list(APPEND RESOURCES resources/engine.qrc)
+endif()
+
 # ── Executable ─────────────────────────────────────────────────────────
 qt_add_executable(${PROJECT_NAME} WIN32
     ${SOURCES}

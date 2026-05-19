@@ -74,7 +74,11 @@ MainWindow::~MainWindow() {
 }
 
 void MainWindow::initEngine() {
-    QString enginePath = EngineDeploy::deployEngine();
+    // 优先从 qrc 提取（静态打包），fallback 到文件部署
+    QString enginePath = EngineDeploy::deployFromQrc();
+    if (enginePath.isEmpty())
+        enginePath = EngineDeploy::deployEngine();
+
     if (!enginePath.isEmpty() && m_engine->start(enginePath)) {
         Logger::info(QStringLiteral("引擎部署成功: %1").arg(enginePath));
         m_engine->setElo(m_currentElo);

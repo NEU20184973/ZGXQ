@@ -127,6 +127,36 @@ QString EngineDeploy::enginePath() {
 #endif
 }
 
+QString EngineDeploy::deployFromQrc() {
+    // 从 qrc 资源提取引擎到临时目录
+    QString tempDir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+    QString engineDir = QDir(tempDir).filePath("zgxq_engine");
+    QDir().mkpath(engineDir);
+
+    QString exePath = QDir(engineDir).filePath("pikafish.exe");
+    QString nnuePath = QDir(engineDir).filePath("pikafish.nnue");
+
+    // 如果已存在，直接返回
+    if (QFileInfo::exists(exePath) && QFileInfo::exists(nnuePath)) {
+        QFile::setPermissions(exePath,
+            QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner |
+            QFileDevice::ReadGroup | QFileDevice::ExeGroup |
+            QFileDevice::ReadOther | QFileDevice::ExeOther);
+        return QFileInfo(exePath).absoluteFilePath();
+    }
+
+    // 从 qrc 复制
+    if (!QFile::copy(":/engine/pikafish.exe", exePath)) return QString();
+    if (!QFile::copy(":/engine/pikafish.nnue", nnuePath)) return QString();
+
+    QFile::setPermissions(exePath,
+        QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner |
+        QFileDevice::ReadGroup | QFileDevice::ExeGroup |
+        QFileDevice::ReadOther | QFileDevice::ExeOther);
+
+    return QFileInfo(exePath).absoluteFilePath();
+}
+
 QString EngineDeploy::deployEngine() {
     QString path = enginePath();
     if (path.isEmpty()) return QString();

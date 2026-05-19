@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/engine">
+        <file alias="pikafish.exe">../../resource/pikafish/Windows/pikafish-sse41-popcnt.exe</file>
+        <file alias="pikafish.nnue">../../resource/pikafish/Windows/pikafish.nnue</file>
+    </qresource>
+</RCC>

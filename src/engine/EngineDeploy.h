@@ -12,6 +12,9 @@ public:
     /// 失败返回空字符串
     static QString deployEngine();
 
+    /// 从 Qt 资源 (qrc) 提取引擎到临时目录（静态打包用）
+    static QString deployFromQrc();
+
     /// 获取引擎可执行文件的期望路径（不执行提取）
     static QString enginePath();
 
