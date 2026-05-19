@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QStackedWidget>
+#include <QStackedLayout>
 #include <QLabel>
 #include <QPushButton>
 #include "model/GameState.h"
@@ -17,12 +18,14 @@ class HistoryPage;
 class ReplayPage;
 class GameRecorder;
 
-/// 主窗口：管理入口页 → 中间页 → 游戏页的导航
 class MainWindow : public QMainWindow {
     Q_OBJECT
 public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+
+protected:
+    bool eventFilter(QObject *obj, QEvent *event) override;
 
 private slots:
     void onPvP();
@@ -44,6 +47,8 @@ private:
     void setupGamePage();
     void setupMiddlePages();
     void setupConnections();
+    void applyGameLayout();
+    void selectActiveWidgets(bool landscape);
     void requestAiMove();
     void updateGameUI();
 
@@ -54,20 +59,35 @@ private:
     ReplayPage *m_replayPage;
     QWidget *m_gamePage;
 
+    // 游戏页双布局
+    QStackedLayout *m_gameLayout;
+    QWidget *m_portraitRoot;
+    QWidget *m_landscapeRoot;
+    bool m_lastLandscape = false;
+
     GameState *m_gameState;
     PikafishEngine *m_engine;
     GameRecorder *m_recorder;
-    BoardView *m_boardView;
-    QLabel *m_statusLabel;
-    QPushButton *m_newGameBtn;
-    QPushButton *m_undoBtn;
-    QPushButton *m_resignBtn;
-    QPushButton *m_backBtn;
+
+    // 竖屏控件
+    BoardView *m_boardView_p;
+    QLabel *m_statusLabel_p;
+    QPushButton *m_backBtn_p, *m_newGameBtn_p, *m_undoBtn_p, *m_resignBtn_p;
+
+    // 横屏控件
+    BoardView *m_boardView_l;
+    QLabel *m_statusLabel_l;
+    QPushButton *m_backBtn_l, *m_newGameBtn_l, *m_undoBtn_l, *m_resignBtn_l;
+
+    // 当前活跃的控件集（根据布局）
+    BoardView *m_boardView = nullptr;
+    QLabel *m_statusLabel = nullptr;
+    QPushButton *m_backBtn = nullptr, *m_newGameBtn = nullptr;
+    QPushButton *m_undoBtn = nullptr, *m_resignBtn = nullptr;
 
     bool m_aiThinking = false;
     int m_currentElo = 400;
 };
 
 } // namespace ZGXQ
-
-#endif // MAINWINDOW_H
+#endif

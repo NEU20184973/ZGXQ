@@ -95,53 +95,106 @@ void MainWindow::setupMiddlePages() {
     m_stack->addWidget(m_historyPage);         // index 2
 }
 
+static QPushButton *makeToolBtn(const QString &text, QWidget *parent) {
+    auto *b = new QPushButton(text, parent);
+    b->setStyleSheet(TOOL_BTN);
+    return b;
+}
+
 void MainWindow::setupGamePage() {
     m_gamePage = new QWidget(this);
     m_gamePage->setStyleSheet("background: #2a2018;");
 
-    auto *layout = new QVBoxLayout(m_gamePage);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->setSpacing(0);
+    m_gameLayout = new QStackedLayout(m_gamePage);
+    m_gameLayout->setStackingMode(QStackedLayout::StackAll); // will switch manually
 
-    auto *toolbar = new QWidget(m_gamePage);
-    toolbar->setStyleSheet("background: #2a2018;");
-    auto *tbLayout = new QHBoxLayout(toolbar);
-    tbLayout->setContentsMargins(8, 4, 8, 4);
-    tbLayout->setSpacing(8);
+    // ═══ 竖屏布局 ═══
+    m_portraitRoot = new QWidget();
+    m_portraitRoot->setStyleSheet("background: #2a2018;");
+    auto *pl = new QVBoxLayout(m_portraitRoot);
+    pl->setContentsMargins(0, 0, 0, 0); pl->setSpacing(0);
 
-    m_backBtn = new QPushButton(QStringLiteral("← 返回"), toolbar);
-    m_backBtn->setStyleSheet(TOOL_BTN);
-    tbLayout->addWidget(m_backBtn);
+    auto *toolP = new QWidget(); toolP->setStyleSheet("background: #2a2018;");
+    auto *tpl = new QHBoxLayout(toolP); tpl->setContentsMargins(8, 4, 8, 4);
+    m_backBtn_p = makeToolBtn(QStringLiteral("← 返回"), toolP);
+    m_statusLabel_p = new QLabel(QStringLiteral("🔴 红方走棋"));
+    m_statusLabel_p->setStyleSheet("color:#e0d080; font-size:15px; font-weight:bold; background:transparent;");
+    m_newGameBtn_p = makeToolBtn(QStringLiteral("新游戏"), toolP);
+    m_undoBtn_p = makeToolBtn(QStringLiteral("悔棋"), toolP); m_undoBtn_p->setEnabled(false);
+    m_resignBtn_p = makeToolBtn(QStringLiteral("认输"), toolP);
+    m_resignBtn_p->setStyleSheet(QString(TOOL_BTN) + "QPushButton { color: #f08080; }");
+    tpl->addWidget(m_backBtn_p); tpl->addWidget(m_statusLabel_p, 1);
+    tpl->addWidget(m_newGameBtn_p); tpl->addWidget(m_undoBtn_p); tpl->addWidget(m_resignBtn_p);
+    pl->addWidget(toolP);
 
-    m_statusLabel = new QLabel(QStringLiteral("🔴 红方走棋"), toolbar);
-    m_statusLabel->setStyleSheet("color: #e0d080; font-size:15px; font-weight:bold; background:transparent;");
-    tbLayout->addWidget(m_statusLabel, 1);
+    m_boardView_p = new BoardView(m_gameState);
+    m_boardView_p->setStyleSheet("background: #2a2018;");
+    pl->addWidget(m_boardView_p, 1);
+    m_gameLayout->addWidget(m_portraitRoot);
 
-    m_newGameBtn = new QPushButton(QStringLiteral("新游戏"), toolbar);
-    m_newGameBtn->setStyleSheet(TOOL_BTN);
-    tbLayout->addWidget(m_newGameBtn);
+    // ═══ 横屏布局 ═══
+    m_landscapeRoot = new QWidget();
+    m_landscapeRoot->setStyleSheet("background: #2a2018;");
+    auto *ll = new QVBoxLayout(m_landscapeRoot);
+    ll->setContentsMargins(0, 0, 0, 0); ll->setSpacing(0);
 
-    m_undoBtn = new QPushButton(QStringLiteral("悔棋"), toolbar);
-    m_undoBtn->setStyleSheet(TOOL_BTN);
-    m_undoBtn->setEnabled(false);
-    tbLayout->addWidget(m_undoBtn);
+    auto *toolL = new QWidget(); toolL->setStyleSheet("background: #2a2018;");
+    auto *tll = new QHBoxLayout(toolL); tll->setContentsMargins(8, 2, 8, 2);
+    m_backBtn_l = makeToolBtn(QStringLiteral("← 返回"), toolL);
+    tll->addWidget(m_backBtn_l); tll->addStretch();
+    ll->addWidget(toolL);
 
-    m_resignBtn = new QPushButton(QStringLiteral("认输"), toolbar);
-    m_resignBtn->setStyleSheet(QString(TOOL_BTN) + "QPushButton { color: #f08080; }");
-    tbLayout->addWidget(m_resignBtn);
+    auto *body = new QHBoxLayout();
+    m_boardView_l = new BoardView(m_gameState);
+    m_boardView_l->setStyleSheet("background: #2a2018;");
+    body->addWidget(m_boardView_l, 65);
 
-    layout->addWidget(toolbar);
+    auto *side = new QWidget(); side->setStyleSheet("background: #2a2018;"); side->setMaximumWidth(280);
+    auto *sp = new QVBoxLayout(side); sp->setContentsMargins(12, 16, 12, 16); sp->setSpacing(12);
+    m_statusLabel_l = new QLabel(QStringLiteral("🔴 红方走棋"));
+    m_statusLabel_l->setStyleSheet("color:#e0d080; font-size:15px; font-weight:bold; background:transparent;");
+    sp->addWidget(m_statusLabel_l); sp->addSpacing(8);
+    m_newGameBtn_l = makeToolBtn(QStringLiteral("新游戏"), side);
+    m_undoBtn_l = makeToolBtn(QStringLiteral("悔棋"), side); m_undoBtn_l->setEnabled(false);
+    m_resignBtn_l = makeToolBtn(QStringLiteral("认输"), side);
+    m_resignBtn_l->setStyleSheet(QString(TOOL_BTN) + "QPushButton { color: #f08080; }");
+    sp->addWidget(m_newGameBtn_l); sp->addWidget(m_undoBtn_l); sp->addWidget(m_resignBtn_l);
+    sp->addStretch();
+    body->addWidget(side, 35);
+    ll->addLayout(body, 1);
+    m_gameLayout->addWidget(m_landscapeRoot);
 
-    m_boardView = new BoardView(m_gameState, m_gamePage);
-    m_boardView->setStyleSheet("background: #2a2018;");
-    layout->addWidget(m_boardView, 1);
+    // 初始设置活跃控件为竖屏
+    selectActiveWidgets(false);
+    m_gamePage->installEventFilter(this);
+}
+
+void MainWindow::selectActiveWidgets(bool landscape) {
+    if (landscape) {
+        m_boardView = m_boardView_l; m_statusLabel = m_statusLabel_l;
+        m_backBtn = m_backBtn_l; m_newGameBtn = m_newGameBtn_l;
+        m_undoBtn = m_undoBtn_l; m_resignBtn = m_resignBtn_l;
+    } else {
+        m_boardView = m_boardView_p; m_statusLabel = m_statusLabel_p;
+        m_backBtn = m_backBtn_p; m_newGameBtn = m_newGameBtn_p;
+        m_undoBtn = m_undoBtn_p; m_resignBtn = m_resignBtn_p;
+    }
+}
+
+void MainWindow::applyGameLayout() {
+    bool landscape = (width() > 0 && height() > 0 && width() / (double)height() > 1.2);
+    if (landscape == m_lastLandscape) return;
+    m_lastLandscape = landscape;
+    selectActiveWidgets(landscape);
+    m_gameLayout->setCurrentIndex(landscape ? 1 : 0);
+    m_boardView->refreshBoard();
+    updateGameUI();
 }
 
 void MainWindow::setupConnections() {
     connect(m_homePage, &HomePage::pvpClicked, this, &MainWindow::onPvP);
     connect(m_homePage, &HomePage::pvaiSetupClicked, this, &MainWindow::onPvAiSetup);
     connect(m_homePage, &HomePage::historyClicked, this, &MainWindow::onHistory);
-
     connect(m_setupPage, &PvAISetupPage::startClicked, this, &MainWindow::onPvAiStart);
     connect(m_setupPage, &PvAISetupPage::backClicked, this, [this]() { m_stack->setCurrentIndex(0); });
 
@@ -154,7 +207,17 @@ void MainWindow::setupConnections() {
     connect(m_undoBtn, &QPushButton::clicked, this, &MainWindow::onUndo);
     connect(m_backBtn, &QPushButton::clicked, this, &MainWindow::onReturnHome);
 
-    connect(m_boardView, &BoardView::moveRequested, this, &MainWindow::onUserMove);
+    // 连接两组控件到相同槽
+    connect(m_boardView_p, &BoardView::moveRequested, this, &MainWindow::onUserMove);
+    connect(m_boardView_l, &BoardView::moveRequested, this, &MainWindow::onUserMove);
+    connect(m_backBtn_p, &QPushButton::clicked, this, &MainWindow::onReturnHome);
+    connect(m_backBtn_l, &QPushButton::clicked, this, &MainWindow::onReturnHome);
+    connect(m_newGameBtn_p, &QPushButton::clicked, this, &MainWindow::onNewGame);
+    connect(m_newGameBtn_l, &QPushButton::clicked, this, &MainWindow::onNewGame);
+    connect(m_undoBtn_p, &QPushButton::clicked, this, &MainWindow::onUndo);
+    connect(m_undoBtn_l, &QPushButton::clicked, this, &MainWindow::onUndo);
+    connect(m_resignBtn_p, &QPushButton::clicked, this, &MainWindow::onResign);
+    connect(m_resignBtn_l, &QPushButton::clicked, this, &MainWindow::onResign);
 
     connect(m_engine, &PikafishEngine::bestMove, this, &MainWindow::onAiBestMove);
     connect(m_engine, &PikafishEngine::engineError, this, &MainWindow::onEngineError);
@@ -354,17 +417,28 @@ void MainWindow::updateGameUI() {
         m_boardView->setLastMove(last->fromRow, last->fromCol, last->toRow, last->toCol);
     }
 
+    QString text;
     if (m_gameState->result() != GameResult::None) {
-        m_statusLabel->setText(m_gameState->resultText());
+        text = m_gameState->resultText();
     } else if (m_aiThinking) {
-        m_statusLabel->setText(QStringLiteral("⏳ AI 思考中…"));
+        text = QStringLiteral("⏳ AI 思考中…");
     } else {
-        QString side = (m_gameState->board().currentPlayer() == PieceColor::Red)
+        text = (m_gameState->board().currentPlayer() == PieceColor::Red)
             ? QStringLiteral("🔴 红方走棋") : QStringLiteral("⚫ 黑方走棋");
-        m_statusLabel->setText(side);
     }
-    m_undoBtn->setEnabled(!m_aiThinking && m_gameState->result() == GameResult::None);
-    m_resignBtn->setEnabled(m_gameState->result() == GameResult::None);
+    m_statusLabel_p->setText(text);
+    m_statusLabel_l->setText(text);
+    auto setBtn = [](QPushButton *b, bool en) { if (b) b->setEnabled(en); };
+    setBtn(m_undoBtn_p, !m_aiThinking && m_gameState->result() == GameResult::None);
+    setBtn(m_resignBtn_p, m_gameState->result() == GameResult::None);
+    setBtn(m_undoBtn_l, !m_aiThinking && m_gameState->result() == GameResult::None);
+    setBtn(m_resignBtn_l, m_gameState->result() == GameResult::None);
+}
+
+bool MainWindow::eventFilter(QObject *obj, QEvent *event) {
+    if (obj == m_gamePage && event->type() == QEvent::Resize)
+        applyGameLayout();
+    return QMainWindow::eventFilter(obj, event);
 }
 
 } // namespace ZGXQ
