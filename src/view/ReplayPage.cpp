@@ -111,6 +111,11 @@ void ReplayPage::loadGame(const ParsedGame &game) {
     m_initialFen = game.initialFen;
     m_moves = game.ucciMoves;
     m_resultText = game.result;
+
+    // 确定初始走子方
+    QStringList fenParts = m_initialFen.split(' ');
+    m_redFirst = (fenParts.size() >= 2 && fenParts[1] != "b");
+
     showStep(0);
 }
 
@@ -131,7 +136,15 @@ void ReplayPage::showStep(int index) {
 }
 
 void ReplayPage::updateUI() {
-    m_stepLabel->setText(QStringLiteral("第 %1 / %2 步").arg(m_currentStep).arg(m_moves.size()));
+    if (m_currentStep == 0) {
+        m_stepLabel->setText(QStringLiteral("初始局面"));
+    } else {
+        bool isRed = m_redFirst ? (m_currentStep % 2 == 1) : (m_currentStep % 2 == 0);
+        QString side = isRed ? QStringLiteral("🔴 红方") : QStringLiteral("⚫ 黑方");
+        QString move = (m_currentStep <= m_moves.size()) ? m_moves[m_currentStep - 1] : QString();
+        m_stepLabel->setText(QStringLiteral("第 %1 / %2 步  %3  %4")
+            .arg(m_currentStep).arg(m_moves.size()).arg(side).arg(move));
+    }
     if (!m_resultText.isEmpty())
         m_resultLabel->setText(QStringLiteral("结果: %1").arg(m_resultText));
     m_firstBtn->setEnabled(m_currentStep > 0);

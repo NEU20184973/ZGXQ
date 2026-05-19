@@ -41,6 +41,7 @@ private:
     QString m_resultText;
     int m_currentStep = 0;
 
+    bool m_redFirst = true;
     QLabel *m_stepLabel;
     QLabel *m_resultLabel;
     QPushButton *m_prevBtn;
