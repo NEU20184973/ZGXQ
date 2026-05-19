@@ -106,7 +106,6 @@ void MainWindow::setupGamePage() {
     m_gamePage->setStyleSheet("background: #2a2018;");
 
     m_gameLayout = new QStackedLayout(m_gamePage);
-    m_gameLayout->setStackingMode(QStackedLayout::StackAll); // will switch manually
 
     // ═══ 竖屏布局 ═══
     m_portraitRoot = new QWidget();

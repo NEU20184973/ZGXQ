@@ -51,6 +51,7 @@ void HistoryPage::setupUi() {
     // ── 顶部返回栏 ──
     auto *topBar = new QWidget(this);
     topBar->setStyleSheet("background: transparent;");
+    topBar->setMinimumHeight(32);
     auto *tbLayout = new QHBoxLayout(topBar);
     tbLayout->setContentsMargins(8, 4, 8, 4);
     auto *backBtn = new QPushButton(QStringLiteral("← 返回"), topBar);
