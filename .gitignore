@@ -1,0 +1,29 @@
+# Build outputs
+build-*/
+build-windows/
+build-android/
+build-ut/
+out/
+
+# Qt moc
+*_autogen/
+*.moc
+mocs_compilation.cpp
+
+# Object files
+*.o
+*.obj
+
+# IDE
+.vs/
+.vscode/
+*.pro.user
+*.swp
+*.swo
+
+# Windows reserved
+nul
+
+# OS
+.DS_Store
+Thumbs.db

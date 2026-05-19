@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 外圈 -->
+  <circle cx="50" cy="50" r="47" fill="#F5E6C8" stroke="#8B4513" stroke-width="2.5"/>
+  <circle cx="50" cy="50" r="42" fill="none" stroke="#8B4513" stroke-width="1"/>
+  <!-- 帅字 -->
+  <text x="50" y="67" text-anchor="middle" font-family="KaiTi, SimSun, serif" font-size="44" font-weight="bold" fill="#C41E3A">帅</text>
+</svg>

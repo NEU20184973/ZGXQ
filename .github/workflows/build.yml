@@ -1,0 +1,46 @@
+name: Build Release
+
+on:
+  push:
+    tags:
+      - 'v*'           # v1.0.0, v2.1.3 等
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Qt 6
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.7.3'
+          arch: 'win64_mingw'
+          modules: 'qtmultimedia qtsvg'
+
+      - name: Install MinGW
+        uses: egor-tensin/setup-mingw@v2
+        with:
+          version: '13.1.0'
+
+      - name: Configure
+        run: |
+          cmake -B build-windows -G "MinGW Makefiles" `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_PREFIX_PATH="${{ env.Qt6_DIR }}" `
+            -DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE="${{ github.workspace }}/out"
+
+      - name: Build
+        run: mingw32-make -C build-windows -j2
+
+      - name: Deploy Qt DLLs
+        run: windeployqt6 "${{ github.workspace }}/out/ZGXQ_x86_64.exe" --release
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZGXQ-Windows-x86_64
+          path: out/

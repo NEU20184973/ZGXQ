@@ -1,0 +1,18 @@
+<RCC>
+    <qresource prefix="/svg">
+        <file>svg/red_king.svg</file>
+        <file>svg/red_advisor.svg</file>
+        <file>svg/red_elephant.svg</file>
+        <file>svg/red_horse.svg</file>
+        <file>svg/red_rook.svg</file>
+        <file>svg/red_cannon.svg</file>
+        <file>svg/red_pawn.svg</file>
+        <file>svg/black_king.svg</file>
+        <file>svg/black_advisor.svg</file>
+        <file>svg/black_elephant.svg</file>
+        <file>svg/black_horse.svg</file>
+        <file>svg/black_rook.svg</file>
+        <file>svg/black_cannon.svg</file>
+        <file>svg/black_pawn.svg</file>
+    </qresource>
+</RCC>
