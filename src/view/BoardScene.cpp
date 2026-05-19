@@ -200,26 +200,31 @@ void BoardScene::drawPieces(const GameState *state) {
         }
     }
 
-    // ── 上一步走子高亮：原位置亮块 + 目标位置亮框 ──
+    // ── 上一步走子高亮：四角括号标记 ──
     if (m_lastFromRow >= 0 && m_lastToRow >= 0) {
-        // 原位置：半透明金色方块
-        QPointF fromCenter = cellToScene(m_lastFromRow, m_lastFromCol);
-        double markSize = 10.0;
-        auto *fromMark = addRect(
-            fromCenter.x() - markSize, fromCenter.y() - markSize,
-            markSize * 2, markSize * 2,
-            Qt::NoPen,
-            QBrush(QColor(255, 200, 0, 180)));
-        fromMark->setZValue(12);
+        QPen pen(QColor(220, 30, 30), 3.0); // 红色不透明
+        double r = PIECE_R + 4;  // 括号半径
+        double len = 10.0;       // 括号臂长
 
-        // 目标位置：金色亮框（在棋子外围画圆环）
-        QPointF toCenter = cellToScene(m_lastToRow, m_lastToCol);
-        auto *toMark = addEllipse(
-            toCenter.x() - PIECE_R - 3, toCenter.y() - PIECE_R - 3,
-            (PIECE_R + 3) * 2, (PIECE_R + 3) * 2,
-            QPen(QColor(255, 200, 0, 200), 3.0),
-            Qt::NoBrush);
-        toMark->setZValue(12);
+        auto drawBrackets = [&](int row, int col) {
+            QPointF c = cellToScene(row, col);
+            double x = c.x(), y = c.y();
+            // 左上 ┌
+            addLine(x - r, y - r + len, x - r, y - r, pen)->setZValue(12);
+            addLine(x - r, y - r, x - r + len, y - r, pen)->setZValue(12);
+            // 右上 ┐
+            addLine(x + r - len, y - r, x + r, y - r, pen)->setZValue(12);
+            addLine(x + r, y - r, x + r, y - r + len, pen)->setZValue(12);
+            // 左下 └
+            addLine(x - r, y + r - len, x - r, y + r, pen)->setZValue(12);
+            addLine(x - r, y + r, x - r + len, y + r, pen)->setZValue(12);
+            // 右下 ┘
+            addLine(x + r - len, y + r, x + r, y + r, pen)->setZValue(12);
+            addLine(x + r, y + r, x + r, y + r - len, pen)->setZValue(12);
+        };
+
+        drawBrackets(m_lastFromRow, m_lastFromCol);
+        drawBrackets(m_lastToRow, m_lastToCol);
     }
 }
 
