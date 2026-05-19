@@ -126,11 +126,27 @@ void ReplayPage::showStep(int index) {
 
     ChessBoard &board = m_gameState->board();
     if (!board.fromFen(m_initialFen)) return;
+
+    // 依次执行走子，记录最后一步的起止位置
+    int lastFromRow = -1, lastFromCol = -1, lastToRow = -1, lastToCol = -1;
     for (int i = 0; i < index; ++i) {
         const QString &mv = m_moves[i];
-        if (mv.length() == 4) board.applyUcciMove(mv);
-        else board.fromFen(mv);
+        if (mv.length() == 4) {
+            int fr, fc, tr, tc;
+            if (ChessBoard::fromUcciCoord(mv.mid(0,2), fr, fc) &&
+                ChessBoard::fromUcciCoord(mv.mid(2,2), tr, tc)) {
+                lastFromRow = fr; lastFromCol = fc;
+                lastToRow   = tr; lastToCol   = tc;
+            }
+            board.applyUcciMove(mv);
+        } else {
+            board.fromFen(mv);
+        }
     }
+
+    // 标亮最后一步走子（原位置亮块 + 目标位置亮框）
+    m_boardView->setLastMove(lastFromRow, lastFromCol, lastToRow, lastToCol);
+
     m_boardView->refreshBoard();
     updateUI();
 }
@@ -141,9 +157,8 @@ void ReplayPage::updateUI() {
     } else {
         bool isRed = m_redFirst ? (m_currentStep % 2 == 1) : (m_currentStep % 2 == 0);
         QString side = isRed ? QStringLiteral("🔴 红方") : QStringLiteral("⚫ 黑方");
-        QString move = (m_currentStep <= m_moves.size()) ? m_moves[m_currentStep - 1] : QString();
-        m_stepLabel->setText(QStringLiteral("第 %1 / %2 步  %3  %4")
-            .arg(m_currentStep).arg(m_moves.size()).arg(side).arg(move));
+        m_stepLabel->setText(QStringLiteral("第 %1 / %2 步  %3")
+            .arg(m_currentStep).arg(m_moves.size()).arg(side));
     }
     if (!m_resultText.isEmpty())
         m_resultLabel->setText(QStringLiteral("结果: %1").arg(m_resultText));
