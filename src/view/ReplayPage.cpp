@@ -38,9 +38,13 @@ ReplayPage::ReplayPage(QWidget *parent) : QWidget(parent) {
     auto stepStyle = "color:#e0d080; font-size:14px; font-weight:bold; background:transparent;";
     auto resStyle  = "color:#a09070; font-size:12px; background:transparent;";
 
+    m_layout = new QStackedLayout(this);
+    m_layout->setContentsMargins(0,0,0,0);
+
     // ═══ 竖屏 ═══
     {
         auto *root = new QWidget(); root->setStyleSheet("background:#2a2018;");
+        m_layout->addWidget(root);
         auto *pl = new QVBoxLayout(root); pl->setContentsMargins(0,0,0,0); pl->setSpacing(0);
 
         auto *top = new QWidget(); top->setStyleSheet("background:#2a2018;");
@@ -70,6 +74,7 @@ ReplayPage::ReplayPage(QWidget *parent) : QWidget(parent) {
     // ═══ 横屏 ═══
     {
         auto *root = new QWidget(); root->setStyleSheet("background:#2a2018;");
+        m_layout->addWidget(root);
         auto *ll = new QVBoxLayout(root); ll->setContentsMargins(0,0,0,0); ll->setSpacing(0);
 
         auto *top = new QWidget(); top->setStyleSheet("background:#2a2018;");
@@ -98,8 +103,6 @@ ReplayPage::ReplayPage(QWidget *parent) : QWidget(parent) {
         connect(m_lastBtn_l, &QPushButton::clicked, this, &ReplayPage::onLast);
     }
 
-    m_layout = new QStackedLayout(this);
-    m_layout->setContentsMargins(0,0,0,0);
     selectActive(false);
     applyLayout();
 }
